@@ -135,7 +135,7 @@ header {
 }
 
 .tagline {
-    padding-left: 0.25em;
+    line-height: 1.4;
 }
 
 .inlineNav {
