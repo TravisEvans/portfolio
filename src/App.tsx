@@ -54,8 +54,8 @@ const PhotoMarquee = () => {
 
 const ContactCard = () => (
 	<div className="card contactCard">
-		<h3>Get in touch.</h3>
-		<p>Questions about my work, collaborations or hackathons: send a message and I'll respond.</p>
+		<h3>Say hi.</h3>
+		<p>Got a question, an idea or a hackathon? Email me.</p>
 		<a className="btn" href="mailto:business@travisevans.org">business@travisevans.org</a>
 		<p><a href="https://github.com/TravisEvans">github.com/TravisEvans</a></p>
 	</div>
@@ -73,16 +73,16 @@ const Home = () => (
 				fetchPriority="high"
 			/>
 			<div className="homeHeroText container">
-				<p className="eyebrow">Developer · Photographer · Designer</p>
-				<h2>Design &amp; development portfolio.</h2>
-				<p className="lede">I like design, I like logic, and I've built a career combining both. Every photo on this site is mine.</p>
+				<p className="eyebrow">Travis Evans</p>
+				<h2>Full-stack developer.</h2>
+				<p className="lede">I build software, and I care how it looks.</p>
 			</div>
 		</section>
 
 		<section className="section light">
 			<div className="container">
 				<div className="sectionHead">
-					<h2>Selected work.</h2>
+					<h2>Things I've built.</h2>
 					<Link to="/projects">All projects →</Link>
 				</div>
 				<ProjectList />
@@ -95,8 +95,8 @@ const Home = () => (
 			<div className="container split">
 				<div>
 					<h2>About.</h2>
-					<p>I'm a full-stack developer, currently building fleet management software, and finishing an IT degree at Charles Sturt University.</p>
-					<p>Design is a big part of what led me to code, and why this site looks the way it does. <Link to="/about">More about me →</Link></p>
+					<p>Full-stack dev building fleet management software, finishing IT at Charles Sturt. Design got me into code and still steers it.</p>
+					<p><Link to="/about">More about me →</Link></p>
 				</div>
 				<ContactCard />
 			</div>
@@ -129,14 +129,13 @@ const About = () => (
 		<section className="hero">
 			<div className="picHero forcePicHeroLeft" style={{ backgroundImage: "url(/images/lake.webp)" }} />
 			<div className="textHero container">
-				<h2>Who I am.<br />What I do.</h2>
-				<h3>At least partially.</h3>
+				<h2>About.</h2>
+				<h3>The short version.</h3>
 			</div>
 		</section>
 
 		<section id="about" className="section light">
 			<div className="container narrow">
-				<h3>Formally, Mr Travis Evans.</h3>
 				<p>I'm a developer with a few extra skills: graphic design, marketing, SEO, and photography among them. Yes, the photos here are mine. I think they're nice.</p>
 				<p>I work as a developer, currently on fleet management software, and I'm finishing an IT degree at Charles Sturt University. Outside of work and study, I've always cared about design. It's a big part of what led me here.</p>
 				<p>Combining design and logic is a passion that has shaped my career, and most of my time tends to revolve around it.</p>
