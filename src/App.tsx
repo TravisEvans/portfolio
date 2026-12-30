@@ -7,7 +7,7 @@ import ProjectList from "./ProjectList.tsx";
 import Artists from "./misc/Artists.tsx";
 import NotFound from "./misc/404.tsx";
 import Pics from "./misc/pics";
-import { featuredPhotos } from "./data";
+import { featuredPhotos, showHomeWork } from "./data";
 import "./App.css";
 
 // Reset scroll on navigation so new pages open at the top.
@@ -79,15 +79,17 @@ const Home = () => (
 			</div>
 		</section>
 
-		<section className="section light">
-			<div className="container">
-				<div className="sectionHead">
-					<h2>Things I've built.</h2>
-					<Link to="/projects">All projects →</Link>
+		{showHomeWork && (
+			<section className="section light">
+				<div className="container">
+					<div className="sectionHead">
+						<h2>Things I've built.</h2>
+						<Link to="/projects">All projects →</Link>
+					</div>
+					<ProjectList />
 				</div>
-				<ProjectList />
-			</div>
-		</section>
+			</section>
+		)}
 
 		<PhotoMarquee />
 
@@ -110,14 +112,13 @@ const Projects = () => (
 		<section className="pageHead">
 			<div className="container">
 				<h2>Projects.</h2>
-				<p>Things I've built, shipped or am building.</p>
+				<p>Things I've built.</p>
 			</div>
 		</section>
 
 		<section className="section light">
 			<div className="container">
 				<ProjectList />
-				<p className="afterList">Also: a <Link to="/misc/pics">photography portfolio</Link> of some of my favourite images.</p>
 			</div>
 		</section>
 	</>

@@ -1,8 +1,9 @@
-import { projects } from "./data";
+import { Link } from "react-router-dom";
+import { visibleProjects } from "./data";
 
 const ProjectList = () => (
     <ul className="projectList">
-        {projects.map(({ tag, name, blurb, href }) => {
+        {visibleProjects.map(({ tag, name, blurb, href, internal }) => {
             const inner = (
                 <>
                     <span className="projectTag">{tag}</span>
@@ -13,7 +14,9 @@ const ProjectList = () => (
             );
             return (
                 <li key={name}>
-                    {href ? <a className="projectRow" href={href}>{inner}</a> : <div className="projectRow">{inner}</div>}
+                    {href && internal && <Link className="projectRow" to={href}>{inner}</Link>}
+                    {href && !internal && <a className="projectRow" href={href}>{inner}</a>}
+                    {!href && <div className="projectRow">{inner}</div>}
                 </li>
             );
         })}

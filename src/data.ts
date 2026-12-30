@@ -5,30 +5,37 @@ export interface Project {
     name: string;
     blurb: string;
     href?: string;
+    // Router link inside the site rather than an external URL.
     internal?: boolean;
+    // Hidden until there's a demo, screenshot or link to show. Flip to bring back.
+    hidden?: boolean;
 }
 
 export const projects: Project[] = [
     {
         tag: "Web app",
         name: "Rivals",
+        hidden: true,
         blurb: "Exercise tracker for groups and solo training, built to keep people consistent. Invite-only: get in touch for a demo login.",
         href: "https://rivals.travisevans.org",
     },
     {
         tag: "Web app",
         name: "Universal chat",
+        hidden: true,
         blurb: "Realtime public chat on Node.js, built to test realtime database integration. I also thought it'd be funny.",
         href: "https://chat.travisevans.org",
     },
     {
         tag: "Game",
         name: "PSX-style game",
+        hidden: true,
         blurb: "Low-poly 3D game in Godot 4, with models in Blender and textures in Aseprite. In progress.",
     },
     {
         tag: "Hardware",
         name: "Wireless Corne",
+        hidden: true,
         blurb: "Self-built 42-key wireless split keyboard: custom PCB, ZMK firmware.",
     },
     {
@@ -37,7 +44,19 @@ export const projects: Project[] = [
         blurb: "React, TypeScript and Vite on Firebase Hosting. Source on GitHub.",
         href: "https://github.com/TravisEvans/portfolio",
     },
+    {
+        tag: "Photography",
+        name: "Photo gallery",
+        blurb: "Some favourite images of mine.",
+        href: "/misc/pics",
+        internal: true,
+    },
 ];
+
+export const visibleProjects = projects.filter(p => !p.hidden);
+
+// The home page shows its work section once there are at least two external projects to show.
+export const showHomeWork = visibleProjects.filter(p => !p.internal).length >= 2;
 
 export interface Photo {
     src: string;
