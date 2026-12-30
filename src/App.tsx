@@ -159,8 +159,7 @@ const Contact = () => (
 		<section id="contact" className="section light">
 			<div className="container narrow">
 				<h3>Contacting me.</h3>
-				<p>I'm open to freelance work, hackathons, or other enquiries.</p>
-				<p>Feel free to send a message, and I will respond.</p>
+				<p>Questions about my work, collaborations or hackathons: send a message and I'll respond.</p>
 				<p>Email me: <a href="mailto:business@travisevans.org">business@travisevans.org</a></p>
 				<p>GitHub: <a href="https://github.com/TravisEvans">github.com/TravisEvans</a></p>
 			</div>
