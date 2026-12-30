@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { BrowserRouter as Router, Routes, Route, Link, useLocation } from "react-router-dom";
 
 import Header from "./Header.tsx";
@@ -15,6 +15,41 @@ const ScrollToTop = () => {
 	const { pathname } = useLocation();
 	useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
 	return null;
+};
+
+// Home page photo strip: a continuous loop. The track holds the photos twice and
+// slides by half its width, so the seam never shows. Hover, focus or the button
+// pauses it; with reduced motion it stays still and can be swiped instead.
+const PhotoMarquee = () => {
+	const [paused, setPaused] = useState(false);
+
+	return (
+		<section className="section photoStrip" aria-label="Photography">
+			<div className="container sectionHead">
+				<h2>Photography.</h2>
+				<div className="stripActions">
+					<button type="button" className="stripToggle" aria-pressed={paused} onClick={() => setPaused(p => !p)}>
+						{paused ? "Play" : "Pause"}
+					</button>
+					<Link to="/misc/pics">View the gallery →</Link>
+				</div>
+			</div>
+			<div className={`marquee${paused ? " paused" : ""}`}>
+				<div className="marqueeTrack">
+					{[0, 1].map(copy => featuredPhotos.map(({ src, alt, portrait }) => (
+						<img
+							key={`${copy}-${src}`}
+							src={src}
+							alt={copy === 0 ? alt : ""}
+							aria-hidden={copy === 1 ? true : undefined}
+							decoding="async"
+							className={portrait ? "portrait" : undefined}
+						/>
+					)))}
+				</div>
+			</div>
+		</section>
+	);
 };
 
 const ContactCard = () => (
@@ -54,17 +89,7 @@ const Home = () => (
 			</div>
 		</section>
 
-		<section className="section photoStrip" aria-label="Photography">
-			<div className="container sectionHead">
-				<h2>Photography.</h2>
-				<Link to="/misc/pics">View the gallery →</Link>
-			</div>
-			<div className="strip">
-				{featuredPhotos.map(({ src, alt, portrait }) => (
-					<img key={src} src={src} alt={alt} loading="lazy" decoding="async" className={portrait ? "portrait" : undefined} />
-				))}
-			</div>
-		</section>
+		<PhotoMarquee />
 
 		<section className="section">
 			<div className="container split">

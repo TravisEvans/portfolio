@@ -532,26 +532,84 @@ a.projectRow:hover .projectName {
     outline-color: #b8c6ef;
 }
 
-.strip {
+.stripActions {
     display: flex;
-    gap: 12px;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    padding: 0 5vw 0.5rem;
+    align-items: baseline;
+    gap: 1.25rem;
 }
 
-.strip img {
+.stripToggle {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #9aa3ad;
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.stripToggle:hover {
+    color: #e3e6ea;
+}
+
+/* continuous photo loop */
+.marquee {
+    overflow: hidden;
+}
+
+.marqueeTrack {
+    display: flex;
+    width: max-content;
+    animation: marquee 60s linear infinite;
+}
+
+.marquee:hover .marqueeTrack,
+.marquee:focus-within .marqueeTrack,
+.marquee.paused .marqueeTrack {
+    animation-play-state: paused;
+}
+
+.marqueeTrack img {
     flex: none;
     max-width: none;
     height: clamp(220px, 40vw, 360px);
     aspect-ratio: 3 / 2;
     object-fit: cover;
-    scroll-snap-align: start;
+    margin-right: 12px;
     background: #222;
 }
 
-.strip img.portrait {
+.marqueeTrack img.portrait {
     aspect-ratio: 2 / 3;
+}
+
+@keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+
+/* reduced motion: no animation, swipe instead, still no visible scrollbar */
+@media (prefers-reduced-motion: reduce) {
+    .marquee {
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .marquee::-webkit-scrollbar {
+        display: none;
+    }
+
+    .marqueeTrack {
+        animation: none;
+    }
+
+    .marqueeTrack img[aria-hidden="true"] {
+        display: none;
+    }
+
+    .stripToggle {
+        display: none;
+    }
 }
 
 /* about + contact */
