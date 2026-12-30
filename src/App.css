@@ -1,13 +1,9 @@
 /* Mobile first css for portfolio
-TravisEvans, 26/03/25*/
-
-@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap');
+TravisEvans, 26/03/25
+Fonts are loaded from index.html (preconnect + one request). */
 
 /* reset and basics */
 * {
-    /* margin: 0;
-    padding: 0; */
     box-sizing: border-box;
 }
 
@@ -15,19 +11,23 @@ html {
     scroll-behavior: smooth;
 }
 
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+}
+
 body {
-    font-family: "Roboto", sans-serif;
+    font-family: "Roboto", system-ui, sans-serif;
     font-size: 18px;
     font-weight: 300;
     color: #000;
     background-color: #f5f7f8;
     line-height: 2em;
-    height:100%
+    height: 100%;
 }
 
 #app-shell {
     min-height: 100vh;
-    /* position: relative; */
     display: flex;
     flex-direction: column;
 }
@@ -36,8 +36,12 @@ body {
     flex: 1;
 }
 
+#app-main:focus {
+    outline: none;
+}
+
 a {
-    color: #5874be;
+    color: #4a66b0;
     text-decoration: none;
 }
 
@@ -46,8 +50,25 @@ a:hover {
     text-decoration: underline;
 }
 
-:target {
-    color: #00ff00;
+:focus-visible {
+    outline: 2px solid #0a2dc9;
+    outline-offset: 3px;
+    border-radius: 2px;
+}
+
+/* skip link: hidden until focused */
+.skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -3rem;
+    z-index: 10000;
+    background: #fff;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid #000;
+}
+
+.skip-link:focus {
+    top: 0.5rem;
 }
 
 ul {
@@ -56,6 +77,23 @@ ul {
 
 ul li p {
     padding-left: 1.5em;
+}
+
+/* spacing that used to come from <br /> tags */
+.section p + p,
+.section h3 + p,
+.section p + ul,
+.section ul + p {
+    margin-top: 1em;
+}
+
+.section h3 + p,
+.section h3 + ul {
+    margin-top: 1rem;
+}
+
+#overview li + li {
+    margin-top: 1.25rem;
 }
 
 /* layout */
@@ -71,7 +109,6 @@ ul li p {
 
 /* Header */
 header {
-    display: flex;
     background-color: #e3e6eaf9;
     padding: 1em 0;
     border-bottom: 1px solid #000;
@@ -80,24 +117,70 @@ header {
     z-index: 9999;
 }
 
-header h1 a {
+.headerBar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+}
+
+.brand h1 a {
     text-decoration: none;
     color: #000;
 }
 
-header h1 a:hover {
+.brand h1 a:hover {
     text-decoration: underline #888;
     color: #000;
 }
 
-nav {
-    width: 100%;
-    /* padding-left: 10px; */
+.tagline {
+    padding-left: 0.25em;
 }
 
-nav a {
-    float: right;
-    margin-left: 1.8em;
+.inlineNav {
+    display: none;
+    gap: 1.8em;
+}
+
+.inlineNav a[aria-current="page"],
+.dropdownLinks a[aria-current="page"] {
+    color: #000;
+    text-decoration: underline 1px;
+    text-underline-offset: 6px;
+}
+
+.menuToggle {
+    font-size: 30px;
+    line-height: 1;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.25rem;
+    color: #000;
+}
+
+.dropdownLinks {
+    display: grid;
+    grid-template-rows: 0fr;
+    overflow: hidden;
+    transition: grid-template-rows 0.3s ease;
+}
+
+.dropdownLinks.open {
+    grid-template-rows: 1fr;
+}
+
+/* grid row trick: the wrapper div is the single row, collapsing to 0 */
+.dropdownLinks > div {
+    min-height: 0;
+}
+
+.dropdownLinks a {
+    display: block;
+    width: 100%;
+    text-align: center;
+    padding: 0.5rem 0;
 }
 
 /* headings */
@@ -106,27 +189,28 @@ h2,
 h3,
 h4,
 h5 {
-    font-family: "Lato";
+    font-family: "Lato", system-ui, sans-serif;
     font-weight: 300;
 }
 
 h2 {
     font-size: 2.1em;
+    line-height: 1.2em;
 }
 
 h3 {
     font-size: 1.6rem;
-    line-height: 1.1em;
+    line-height: 1.2em;
 
     a {
         color: black;
         line-height: 1em;
         text-decoration: 1px underline;
+        text-underline-offset: 4px;
     }
 
-    :hover {
+    a:hover {
         text-decoration: 2px underline;
-        /* color: #2c3e50; */
     }
 }
 
@@ -134,12 +218,11 @@ h4 {
     font-size: 1.4rem;
 }
 
-/* my god damn hero */
+/* hero */
 .hero {
     display: flex;
     flex-wrap: wrap;
     text-align: center;
-    min-height: 30em;
 }
 
 .hero h3 {
@@ -156,18 +239,22 @@ h4 {
 
 .textHero {
     background-color: #f5f7f8;
-    padding: 3rem 0 3rem 0;
-    order:1;
+    padding: 3rem 0;
+    order: 1;
+}
+
+.hero.textOnly .textHero {
+    padding: 4rem 0 3rem;
 }
 
 .picHero {
     display: block;
-    background-image: url("./images/lake.webp");
+    background-color: #d9dde2;
     background-size: cover;
     background-position: 50%;
     background-repeat: no-repeat;
     height: 23em;
-    order:2;
+    order: 2;
 }
 
 /* sections */
@@ -192,52 +279,33 @@ h4 {
     margin-top: 1rem;
 }
 
-/* responsive header */
-.dropdownLinks a {
-    width: 100%;
-    text-align: center;
-    padding: 0.5rem 0;
-    display: block;
-    margin-top: 0.5%;
-}
-
 /* project list display */
 .projectHeading {
-    line-height: 0.25em;
     width: 100%;
 }
 
 .projectLink {
+    display: block;
     font-size: 0.75em;
-    padding-top: 0;
+    color: #555;
 }
 
-/* id items */
-#inlineNav {
-    /* these are important for header display responsiveness */
-    display: none;
+/* photo gallery */
+.gallery {
+    display: grid;
+    grid-template-columns: 1fr;
 }
 
-#dropdownNav {
-    /* these are important for header display responsiveness */
+.gallery img {
     display: block;
     width: 100%;
-}
-
-#overview ul {
-    list-style: none;
-}
-
-.dropdownLinks a {
-    display: block;
-    padding: 0.5rem 0;
-    text-align: center;
-    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    background-color: #d9dde2;
 }
 
 /* Footer */
 footer {
-    /* position: absolute; */
     width: 100%;
     padding: 4rem 0 2rem 0;
     text-align: center;
@@ -246,19 +314,20 @@ footer {
     background-color: #e3e6eaf9;
 }
 
-/* media query for desktop or larger screens */
+/* desktop and up */
 @media (min-width: 768px) {
-    /* headings baby */
     h2 {
         font-size: 2.5em;
-        line-height: 1.2em;
     }
 
     h3 {
         font-size: 1.7rem;
     }
 
-    /* HERO AGAIN */
+    .hero:has(.picHero) {
+        min-height: 30em;
+    }
+
     .textHero,
     .picHero {
         flex: 1 1 50%;
@@ -270,66 +339,29 @@ footer {
         padding: 0 1rem 6rem 1rem;
     }
 
+    .hero.textOnly .textHero {
+        padding: 6rem 1rem 4rem;
+    }
+
     .picHero {
-        display: flex;
-        background-image: url("./images/lake.webp");
-        background-size: cover;
         background-position: 50% 80%;
-        background-repeat: no-repeat;
         height: auto;
     }
+
     .forcePicHeroLeft {
         order: 1;
     }
 
-    /* id items */
-    #inlineNav {
-        /* these are important for header display responsiveness */
-        display: inline;
+    .inlineNav {
+        display: flex;
     }
 
-    #dropdownNav {
-        /* these are important for header display responsiveness */
+    .menuToggle,
+    .dropdownLinks {
         display: none;
     }
-}
 
-.card {
-    /* background: white; */
-    border-radius: 8px;
-    padding: 1.5rem;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-.modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.5);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 1000;
-}
-
-.modal-content {
-    background: #e4e7ea;
-    border-radius: 8px;
-    /* padding: 2rem; */
-    width: 90%;
-    max-height: 80vh;
-    overflow-y: auto;
-}
-
-.modal-content h2 {
-    margin-top: 1.5rem;
-    margin-bottom: 0.25rem;
-}
-
-.modal-content h3 {
-    margin-top: 1rem;
-    margin-bottom: 0.25rem;
-}
-
-.modal-content p {
-    margin-bottom: 0.5rem;
+    .gallery {
+        grid-template-columns: 1fr 1fr;
+    }
 }

@@ -1,76 +1,62 @@
-import { useState, useRef, useEffect } from "react";
-import { Link } from "react-router-dom";
-import { IoIosMenu } from "react-icons/io";
+import { useState, useEffect } from "react";
+import { NavLink, Link, useLocation } from "react-router-dom";
+import { IoIosMenu, IoIosClose } from "react-icons/io";
+
+const links = [
+    { to: "/", label: "Home" },
+    { to: "/projects", label: "Projects" },
+    { to: "/about", label: "About" },
+    { to: "/contact", label: "Contact" },
+];
 
 const Header = () => {
-    const [dropdownOpen, setDropdownOpen] = useState(false);
-    const dropdownRef = useRef<HTMLDivElement>(null);
+    const [open, setOpen] = useState(false);
+    const { pathname } = useLocation();
 
+    // Close the mobile menu on navigation and on Escape.
+    useEffect(() => { setOpen(false); }, [pathname]);
     useEffect(() => {
-        if (dropdownRef.current) {
-            if (dropdownOpen) {
-                dropdownRef.current.style.maxHeight = dropdownRef.current.scrollHeight + "px";
-            } else {
-                dropdownRef.current.style.maxHeight = "0px";
-            }
-        }
-    }, [dropdownOpen]);
+        if (!open) return;
+        const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
+    }, [open]);
+
+    const navLinks = links.map(({ to, label }) => (
+        <NavLink key={to} to={to} end={to === "/"}>{label}</NavLink>
+    ));
 
     return (
         <header>
-            <div className="container" style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                flexWrap: "wrap"
-            }}>
-                <h1 style={{ flexShrink: 0 }}><Link to="/">Travis Evans</Link></h1>
-                <nav style={{ width: "100%" }}>
-                    <div id="inlineNav">
-                        <p style={{ display: "inline" }}>&nbsp;Portfolio of works</p>
-                        <Link to="/contact">Contact</Link>
-                        <Link to="/about">About</Link>
-                        <Link to="/blog">Blog</Link>
-                        <Link to="/projects">Projects</Link>
-                        <Link to="/">Home</Link>
-                    </div>
+            <div className="container headerBar">
+                <div className="brand">
+                    <h1><Link to="/">Travis Evans</Link></h1>
+                    <p className="tagline">Portfolio of works</p>
+                </div>
 
-                    <div id="dropdownNav">
-                        <p style={{ display: "inline"}}>&nbsp;Portfolio of works</p>
-                        <button
-                            className="icon"
-                            aria-label="Toggle navigation"
-                            onClick={() => setDropdownOpen(prev => !prev)}
-                            style={{
-                                fontSize: 28,
-                                background: "none",
-                                border: "none",
-                                cursor: "pointer",
-                                float: "right"
-                            }}
-                            >
-                            <IoIosMenu />
-                        </button>
-
-                        <div
-                            ref={dropdownRef}
-                            className="dropdownLinks"
-                            style={{
-                                overflow: "hidden",
-                                maxHeight: "0px",
-                                transition: "max-height 0.3s ease",
-                            }}
-                            >
-                            <Link to="/" onClick={() => setDropdownOpen(false)}>Home</Link>
-                            <Link to="/projects" onClick={() => setDropdownOpen(false)}>Projects</Link>
-                            <Link to="/blog" onClick={() => setDropdownOpen(false)}>Blog</Link>
-                            <Link to="/about" onClick={() => setDropdownOpen(false)}>About</Link>
-                            <Link to="/contact" onClick={() => setDropdownOpen(false)}>Contact</Link>
-                        </div>
-                            
-                    </div>
+                <nav aria-label="Main" className="inlineNav">
+                    {navLinks}
                 </nav>
+
+                <button
+                    className="menuToggle"
+                    aria-label={open ? "Close navigation" : "Open navigation"}
+                    aria-expanded={open}
+                    aria-controls="mobile-nav"
+                    onClick={() => setOpen(prev => !prev)}
+                >
+                    {open ? <IoIosClose aria-hidden="true" /> : <IoIosMenu aria-hidden="true" />}
+                </button>
             </div>
+
+            <nav
+                id="mobile-nav"
+                aria-label="Main"
+                className={`dropdownLinks${open ? " open" : ""}`}
+                inert={!open}
+            >
+                <div>{navLinks}</div>
+            </nav>
         </header>
     );
 };
