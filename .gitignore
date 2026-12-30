@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 
 misc/useful.txt
+
+# firebase cache
+.firebase/

@@ -1,104 +1,106 @@
-import { useState } from "react";
-import { createPortal } from 'react-dom';
-import { BrowserRouter as Router, Routes, Route, Link } from "react-router-dom";
-// import Markdown from "react-markdown";
+import { useEffect, useState } from "react";
+import { BrowserRouter as Router, Routes, Route, Link, useLocation } from "react-router-dom";
 
-import Header from "./Header.tsx"
-import Card from "./assets/Card.tsx"
-import Artists from "./misc/Artists.tsx"
-import NotFound from "./misc/404.tsx"
-import Pics from "./misc/pics"
+import Header from "./Header.tsx";
+import PageMeta from "./PageMeta.tsx";
+import ProjectList from "./ProjectList.tsx";
+import Artists from "./misc/Artists.tsx";
+import NotFound from "./misc/404.tsx";
+import Pics from "./misc/pics";
+import { featuredPhotos, showHomeWork } from "./data";
 import "./App.css";
 
+// Reset scroll on navigation so new pages open at the top.
+const ScrollToTop = () => {
+	const { pathname } = useLocation();
+	useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+	return null;
+};
 
-// ____________ blog files ____________
+// Home page photo strip: a continuous loop. The track holds the photos twice and
+// slides by half its width, so the seam never shows. Hover, focus or the button
+// pauses it; with reduced motion it stays still and can be swiped instead.
+const PhotoMarquee = () => {
+	const [paused, setPaused] = useState(false);
 
-const files = import.meta.glob('../blog/*.md', { query: '?raw', import: 'default', eager: true });
+	return (
+		<section className="section photoStrip" aria-label="Photography">
+			<div className="container sectionHead">
+				<h2>Photography.</h2>
+				<div className="stripActions">
+					<button type="button" className="stripToggle" aria-pressed={paused} onClick={() => setPaused(p => !p)}>
+						{paused ? "Play" : "Pause"}
+					</button>
+					<Link to="/misc/pics">View the gallery →</Link>
+				</div>
+			</div>
+			<div className={`marquee${paused ? " paused" : ""}`}>
+				<div className="marqueeTrack">
+					{[0, 1].map(copy => featuredPhotos.map(({ src, alt, portrait }) => (
+						<img
+							key={`${copy}-${src}`}
+							src={src}
+							alt={copy === 0 ? alt : ""}
+							aria-hidden={copy === 1 ? true : undefined}
+							decoding="async"
+							className={portrait ? "portrait" : undefined}
+						/>
+					)))}
+				</div>
+			</div>
+		</section>
+	);
+};
 
-function parseFrontmatter(raw: string) {
-    const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
-    if (!match) return { data: {}, content: raw };
-
-    const frontmatter = match[1];
-    const content = match[2];
-
-    const data: Record<string, string> = {};
-    frontmatter.split('\n').forEach(line => {
-        const [key, ...rest] = line.split(':');
-        if (key) data[key.trim()] = rest.join(':').trim();
-    });
-
-    return { data, content };
-}
-
-const posts = Object.values(files).map((raw) => {
-    const { data, content } = parseFrontmatter(raw as string);
-    return {
-        title: data.title ?? 'Untitled',
-        date: data.date ?? '',
-        summary: data.summary ?? '',
-        content,
-    };
-});
-posts.reverse();
-
-
+const ContactCard = () => (
+	<div className="card contactCard">
+		<h3>Say hi.</h3>
+		<p>Got a question, an idea or a hackathon? Email me.</p>
+		<a className="btn" href="mailto:business@travisevans.org">business@travisevans.org</a>
+		<p><a href="https://github.com/TravisEvans">github.com/TravisEvans</a></p>
+	</div>
+);
 
 // ____________ pages ____________
 
 const Home = () => (
 	<>
-		<section className="hero">
-			<div className="textHero container">
-				<h2>Design & development portfolio.</h2>
-				<h3><Link to="/projects">See my works.</Link></h3>
-			</div>
-			<div className="picHero" style={{ backgroundImage: "url(/images/lake.webp)" }} />
-		</section>
-
-		<section id="overview" className="section light">
-			<div className="container">
-				<h3>Overview.</h3>
-				<br />
-				<p>
-					This site acts as a display for professional development. <br />
-					I'm open to work, freelance or otherwise, and would love for you to explore my works as reference. <br />
-					<br /> A brief overview on what I do:
-				</p>
-				<br />
-				<ul>
-					<li>
-						<h4>Development</h4>
-						<p>
-							Full-stack development work. I like design, I like logic, and I've developed a career in combining both.
-						</p>
-						<br />
-					</li>
-					<li>
-						<h4>Photography</h4>
-						<p>
-							Everyone can take a photo. I take them well, and have displayed my own images across this site.
-						</p>
-						<br />
-					</li>
-					<li>
-						<h4>Graphic design</h4>
-						<p>
-							Closely related to the above, though developed separately. It's an accommodation for my love for design.
-						</p>
-						<br />
-					</li>
-				</ul>
+		<PageMeta title="Travis Evans" />
+		<section className="homeHero">
+			<img
+				src="/images/mountain.webp"
+				alt="Snow-capped mountain range above dark foothills"
+				fetchPriority="high"
+			/>
+			<div className="homeHeroText container">
+				<p className="eyebrow">Travis Evans</p>
+				<h2>Full-stack developer.</h2>
+				<p className="lede">I build software, and I care how it looks.</p>
 			</div>
 		</section>
 
-		<section id="brief" className="section">
-			<div className="container narrow">
-				<h3>Noteable works</h3>
-				<ul className="noteableList">
-					<li><a href="https://chat.travisevans.org">Universal public chat app</a></li>
-					<li><a href="https://rivals.travisevans.org">Rivals exercise tracker</a></li>
-				</ul>
+		{showHomeWork && (
+			<section className="section light">
+				<div className="container">
+					<div className="sectionHead">
+						<h2>Things I've built.</h2>
+						<Link to="/projects">All projects →</Link>
+					</div>
+					<ProjectList />
+				</div>
+			</section>
+		)}
+
+		<PhotoMarquee />
+
+		<section className="section">
+			<div className="container split">
+				<div>
+					<h2>About.</h2>
+					<p>Full-stack dev building fleet management software, finishing IT at Charles Sturt. Design got me into code and still steers it.</p>
+					<p><Link to="/about">More about me →</Link></p>
+				</div>
+				<ContactCard />
 			</div>
 		</section>
 	</>
@@ -106,46 +108,17 @@ const Home = () => (
 
 const Projects = () => (
 	<>
-		<section className="hero">
-			<div className="textHero container">
+		<PageMeta title="Projects" />
+		<section className="pageHead">
+			<div className="container">
 				<h2>Projects.</h2>
-				<h3>Browse, enjoy.</h3>
+				<p>Things I've built.</p>
 			</div>
 		</section>
 
-		{/* Portfolio */}
 		<section className="section light">
-			<div className="container narrow">
-				<h3 className="projectHeading"><a href="https://github.com/TravisEvans/portfolio">-&gt;The website you're on.</a></h3>
-				<span className="projectLink">https://github.com/TravisEvans/portfolio</span>
-				<p>I realised I had no portfolio of works to easily show anyone. <br />With this realisation, I began to develop a portfolio.<br />Welcome to the portfolio.</p>
-			</div>
-		</section>
-
-		{/* Chat App */}
-		<section className="section dark">
-			<div className="container narrow">
-				<h3 className="projectHeading"><a href="https://chat.travisevans.org">-&gt;Universal general chat.</a></h3>
-				<span className="projectLink">chat.travisevans.org</span>
-				<p>I thought to make something to test realtime database integration with node.js. <br />I also thought it'd be funny.</p>
-			</div>
-		</section>
-
-		{/* Rivals */}
-		<section className="section">
-			<div className="container narrow">
-				<h3 className="projectHeading"><a href="https://rivals.travisevans.org">-&gt;Rivals minimal exercise tracker.</a></h3>
-				<span className="projectLink">https://rivals.travisevans.org</span>
-				<p>A scaleable project for group or individual exercise tracking, designed to increase exercise consistency.</p>
-			</div>
-		</section>
-
-		{/* Photography */}
-		<section className="section light">
-			<div className="container narrow">
-				<h3 className="projectHeading"><Link to="/misc/pics" >-&gt;Photography portfolio.</Link></h3>
-				<span className="projectLink">https://travisevans.org/misc/pics</span>
-				<p>A portfolio of some of my favourite images.</p>
+			<div className="container">
+				<ProjectList />
 			</div>
 		</section>
 	</>
@@ -153,127 +126,73 @@ const Projects = () => (
 
 const About = () => (
 	<>
+		<PageMeta title="About" />
 		<section className="hero">
-			<div className="picHero forcePicHeroLeft" style={{ backgroundImage: "url(/images/mountain.webp)", backgroundPosition: "top center" }} />
+			<div className="picHero forcePicHeroLeft" style={{ backgroundImage: "url(/images/lake.webp)" }} />
 			<div className="textHero container">
-				<h2>Who I am.</h2><br />
-				<h2>What I do.</h2>
-				<h3>At least partially.</h3>
+				<h2>About.</h2>
+				<h3>The short version.</h3>
 			</div>
 		</section>
 
-		<section id="contact" className="section light">
-			<div className="container">
-				<h3>Formally, Mr Travis Evans.</h3>
-				<br />
-				<p>I'm a developer with a few extra skills—graphic design, marketing, SEO, and photography among them.<br />
-					I currently work across all of these areas, and yes, the photos here are mine. I think they're nice.</p>
-				<br />
-				<p>I'm studying computer science currently, though I've worked with code for years.<br />
-					Outside of study, I've always cared about design—it's a big part of what led me here, and why this site looks the way it does.</p>
-				<br />
-				<p>Combining design and logic is a passion that has shaped my career.<br />
-					Most of my time tends to revolve around this passion.</p>
-				<br />
-				<p>Feel free to browse <Link to="/projects">my works</Link>. Or if you feel similarly about design, you might enjoy <a href="/misc/artists">these artists</a>.</p>
+		<section id="about" className="section light">
+			<div className="container narrow">
+				<p>I'm a developer with a few extra skills: graphic design, marketing, SEO, and photography among them. Yes, the photos here are mine. I think they're nice.</p>
+				<p>I work as a developer, currently on fleet management software, and I'm finishing an IT degree at Charles Sturt University. Outside of work and study, I've always cared about design. It's a big part of what led me here.</p>
+				<p>Combining design and logic is a passion that has shaped my career, and most of my time tends to revolve around it.</p>
+				<p>Feel free to browse <Link to="/projects">my works</Link>. Or if you feel similarly about design, you might enjoy <Link to="/misc/artists">these artists</Link>.</p>
 			</div>
 		</section>
 	</>
 );
-
-const Blog = () => {
-    const [openPost, setOpenPost] = useState<typeof posts[0] | null>(null);
-
-    const closePost = () => setOpenPost(null);
-
-    const postCards = () => posts.map(post => (
-        <div key={post.title + '_' + post.date} className="postCard mb-5">
-            <Card title={post.title} date={post.date} content={post.summary} button="Read more" fn={() => setOpenPost(post)} />
-        </div>
-    ));
-
-    return (
-        <>
-            <section className="hero">
-                <div className="textHero container">
-                    <h2>Blog.</h2>
-                    <h3>Probably worth the read.</h3>
-                </div>
-            </section>
-
-            <section id="blog" className="section light">
-                <div className="container">
-                    {postCards()}
-                </div>
-            </section>
-
-            {openPost && createPortal(
-                <div className="modal-overlay" onClick={closePost}>
-                    <div className="modal-content" onClick={e => e.stopPropagation()}>
-                        <Card title={openPost.title} date={openPost.date} content={openPost.content} button="Close post" fn={closePost} />
-                    </div>
-                </div>,
-                document.body
-            )}
-        </>
-    )
-};
 
 const Contact = () => (
 	<>
-		<section className="hero">
-			<div className="picHero forcePicHeroLeft" style={{ backgroundImage: "url(/images/field.webp)" }} />
-			<div className="textHero container">
-				<h2>Get in touch.</h2>
-				<h3>Or just go <Link to="/projects">look at my works.</Link></h3>
+		<PageMeta title="Contact" />
+		<section className="pageHead">
+			<div className="container">
+				<h2>Contact.</h2>
+				<p>Or just go <Link to="/projects">look at my works.</Link></p>
 			</div>
 		</section>
 
-		<section id="contact" className="section light">
+		<section className="section light">
 			<div className="container narrow">
-				<h3>Contacting me.</h3>
-				<p>I am open to employment, hackathons, or other enquiries also.</p>
-				<p>Feel free to send a message, and I will respond.</p>
-				<p>Email me: <a href="mailto:business@travisevans.org">business@travisevans.org</a></p>
-				<p>GitHub: <a href="https://github.com/TravisEvans">github.com/TravisEvans</a></p>
+				<ContactCard />
 			</div>
 		</section>
 	</>
 );
 
-const Footer = () => {
-	const [year] = useState<number>(new Date().getFullYear());
+const Footer = () => (
+	<footer>
+		<div className="container footerRow">
+			<p>&copy; {new Date().getFullYear()} Travis Evans</p>
+			<p><a href="mailto:business@travisevans.org">Email</a> · <a href="https://github.com/TravisEvans">GitHub</a></p>
+		</div>
+	</footer>
+);
 
-	return (
-		<footer>
-			<div className="container narrow">
-				<p>&copy; <span>{year}</span> Travis Evans</p>
-			</div>
-		</footer>
-	);
-};
-
-const App = () => {
-	return (
-		<Router>
-			<div id="app-shell">
+const App = () => (
+	<Router>
+		<ScrollToTop />
+		<div id="app-shell">
+			<a className="skip-link" href="#app-main">Skip to content</a>
 			<Header />
-			<main id="app-main">
-			<Routes>
-				<Route path="/" element={<Home />} />
-				<Route path="/projects" element={<Projects />} />
-				<Route path="/contact" element={<Contact />} />
-				<Route path="/about" element={<About />} />
-				<Route path="/blog" element={<Blog />} />
-				<Route path="/misc/artists" element={<Artists />} />
-				<Route path="/misc/pics" element={<Pics />} />
-				<Route path="*" element={<NotFound />} />  {/* catch all */}
-			</Routes>
+			<main id="app-main" tabIndex={-1}>
+				<Routes>
+					<Route path="/" element={<Home />} />
+					<Route path="/projects" element={<Projects />} />
+					<Route path="/contact" element={<Contact />} />
+					<Route path="/about" element={<About />} />
+					<Route path="/misc/artists" element={<Artists />} />
+					<Route path="/misc/pics" element={<Pics />} />
+					<Route path="*" element={<NotFound />} />
+				</Routes>
 			</main>
 			<Footer />
-			</div>
-		</Router>
-	);
-};
+		</div>
+	</Router>
+);
 
 export default App;

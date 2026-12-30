@@ -1,12 +1,17 @@
+import PageMeta from "../PageMeta.tsx";
+
 const Artists = () => {
     return (
         <>
+            <PageMeta title="Artists" />
             <section className="hero">
                 <div className="textHero container">
                     <h2>List of Artists I enjoy.</h2>
                 </div>
                 <div
                     className="picHero"
+                    role="img"
+                    aria-label="Burnt-out ute abandoned in a wetland"
                     style={{ backgroundImage: 'url(/images/car.webp)' }}
                 />
             </section>
