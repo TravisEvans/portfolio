@@ -3,9 +3,11 @@ import { BrowserRouter as Router, Routes, Route, Link, useLocation } from "react
 
 import Header from "./Header.tsx";
 import PageMeta from "./PageMeta.tsx";
+import ProjectList from "./ProjectList.tsx";
 import Artists from "./misc/Artists.tsx";
 import NotFound from "./misc/404.tsx";
 import Pics from "./misc/pics";
+import { featuredPhotos } from "./data";
 import "./App.css";
 
 // Reset scroll on navigation so new pages open at the top.
@@ -15,57 +17,63 @@ const ScrollToTop = () => {
 	return null;
 };
 
+const ContactCard = () => (
+	<div className="card contactCard">
+		<h3>Get in touch.</h3>
+		<p>Questions about my work, collaborations or hackathons: send a message and I'll respond.</p>
+		<a className="btn" href="mailto:business@travisevans.org">business@travisevans.org</a>
+		<p><a href="https://github.com/TravisEvans">github.com/TravisEvans</a></p>
+	</div>
+);
+
 // ____________ pages ____________
 
 const Home = () => (
 	<>
 		<PageMeta title="Travis Evans" />
-		<section className="hero">
-			<div className="textHero container">
-				<h2>Design & development portfolio.</h2>
-				<h3><Link to="/projects">See my works.</Link></h3>
+		<section className="homeHero">
+			<img
+				src="/images/mountain.webp"
+				alt="Snow-capped mountain range above dark foothills"
+				fetchPriority="high"
+			/>
+			<div className="homeHeroText container">
+				<p className="eyebrow">Developer · Photographer · Designer</p>
+				<h2>Design &amp; development portfolio.</h2>
+				<p className="lede">I like design, I like logic, and I've built a career combining both. Every photo on this site is mine.</p>
 			</div>
-			<div className="picHero" style={{ backgroundImage: "url(/images/lake.webp)" }} />
 		</section>
 
-		<section id="overview" className="section light">
+		<section className="section light">
 			<div className="container">
-				<h3>Overview.</h3>
-				<p>
-					This site is a display of my professional development. <br />
-					I'm a full-stack developer, currently building fleet management software, and finishing an IT degree at Charles Sturt University.
-				</p>
-				<p>A brief overview of what I do:</p>
-				<ul>
-					<li>
-						<h4>Development</h4>
-						<p>
-							Full-stack development work. I like design, I like logic, and I've developed a career in combining both.
-						</p>
-					</li>
-					<li>
-						<h4>Photography</h4>
-						<p>
-							Everyone can take a photo. I take them well, and have displayed my own images across this site.
-						</p>
-					</li>
-					<li>
-						<h4>Graphic design</h4>
-						<p>
-							Closely related to the above, though developed separately. It's an accommodation for my love for design.
-						</p>
-					</li>
-				</ul>
+				<div className="sectionHead">
+					<h2>Selected work.</h2>
+					<Link to="/projects">All projects →</Link>
+				</div>
+				<ProjectList />
 			</div>
 		</section>
 
-		<section id="brief" className="section">
-			<div className="container narrow">
-				<h3>Notable works</h3>
-				<ul className="noteableList">
-					<li><a href="https://chat.travisevans.org">Universal public chat app</a></li>
-					<li><a href="https://rivals.travisevans.org">Rivals exercise tracker</a></li>
-				</ul>
+		<section className="section photoStrip" aria-label="Photography">
+			<div className="container sectionHead">
+				<h2>Photography.</h2>
+				<Link to="/misc/pics">View the gallery →</Link>
+			</div>
+			<div className="strip">
+				{featuredPhotos.map(({ src, alt, portrait }) => (
+					<img key={src} src={src} alt={alt} loading="lazy" decoding="async" className={portrait ? "portrait" : undefined} />
+				))}
+			</div>
+		</section>
+
+		<section className="section">
+			<div className="container split">
+				<div>
+					<h2>About.</h2>
+					<p>I'm a full-stack developer, currently building fleet management software, and finishing an IT degree at Charles Sturt University.</p>
+					<p>Design is a big part of what led me to code, and why this site looks the way it does. <Link to="/about">More about me →</Link></p>
+				</div>
+				<ContactCard />
 			</div>
 		</section>
 	</>
@@ -74,46 +82,17 @@ const Home = () => (
 const Projects = () => (
 	<>
 		<PageMeta title="Projects" />
-		<section className="hero textOnly">
-			<div className="textHero container">
+		<section className="pageHead">
+			<div className="container">
 				<h2>Projects.</h2>
-				<h3>Browse, enjoy.</h3>
+				<p>Things I've built, shipped or am building.</p>
 			</div>
 		</section>
 
-		{/* Portfolio */}
 		<section className="section light">
-			<div className="container narrow">
-				<h3 className="projectHeading"><a href="https://github.com/TravisEvans/portfolio">The website you're on.</a></h3>
-				<span className="projectLink">github.com/TravisEvans/portfolio</span>
-				<p>I realised I had no portfolio of works to easily show anyone. <br />With this realisation, I began to develop a portfolio.<br />Welcome to the portfolio.</p>
-			</div>
-		</section>
-
-		{/* Chat App */}
-		<section className="section dark">
-			<div className="container narrow">
-				<h3 className="projectHeading"><a href="https://chat.travisevans.org">Universal general chat.</a></h3>
-				<span className="projectLink">chat.travisevans.org</span>
-				<p>I thought to make something to test realtime database integration with Node.js. <br />I also thought it'd be funny.</p>
-			</div>
-		</section>
-
-		{/* Rivals */}
-		<section className="section">
-			<div className="container narrow">
-				<h3 className="projectHeading"><a href="https://rivals.travisevans.org">Rivals minimal exercise tracker.</a></h3>
-				<span className="projectLink">rivals.travisevans.org</span>
-				<p>A scalable project for group or individual exercise tracking, designed to increase exercise consistency. <br />Invite-only for now: <Link to="/contact">get in touch</Link> for a demo login.</p>
-			</div>
-		</section>
-
-		{/* Photography */}
-		<section className="section light">
-			<div className="container narrow">
-				<h3 className="projectHeading"><Link to="/misc/pics">Photography portfolio.</Link></h3>
-				<span className="projectLink">travisevans.org/misc/pics</span>
-				<p>A portfolio of some of my favourite images.</p>
+			<div className="container">
+				<ProjectList />
+				<p className="afterList">Also: a <Link to="/misc/pics">photography portfolio</Link> of some of my favourite images.</p>
 			</div>
 		</section>
 	</>
@@ -123,7 +102,7 @@ const About = () => (
 	<>
 		<PageMeta title="About" />
 		<section className="hero">
-			<div className="picHero forcePicHeroLeft" style={{ backgroundImage: "url(/images/mountain.webp)", backgroundPosition: "top center" }} />
+			<div className="picHero forcePicHeroLeft" style={{ backgroundImage: "url(/images/lake.webp)" }} />
 			<div className="textHero container">
 				<h2>Who I am.<br />What I do.</h2>
 				<h3>At least partially.</h3>
@@ -131,14 +110,11 @@ const About = () => (
 		</section>
 
 		<section id="about" className="section light">
-			<div className="container">
+			<div className="container narrow">
 				<h3>Formally, Mr Travis Evans.</h3>
-				<p>I'm a developer with a few extra skills: graphic design, marketing, SEO, and photography among them.<br />
-					Yes, the photos here are mine. I think they're nice.</p>
-				<p>I work as a developer, currently on fleet management software, and I'm finishing an IT degree at Charles Sturt University.<br />
-					Outside of work and study, I've always cared about design. It's a big part of what led me here, and why this site looks the way it does.</p>
-				<p>Combining design and logic is a passion that has shaped my career.<br />
-					Most of my time tends to revolve around this passion.</p>
+				<p>I'm a developer with a few extra skills: graphic design, marketing, SEO, and photography among them. Yes, the photos here are mine. I think they're nice.</p>
+				<p>I work as a developer, currently on fleet management software, and I'm finishing an IT degree at Charles Sturt University. Outside of work and study, I've always cared about design. It's a big part of what led me here.</p>
+				<p>Combining design and logic is a passion that has shaped my career, and most of my time tends to revolve around it.</p>
 				<p>Feel free to browse <Link to="/projects">my works</Link>. Or if you feel similarly about design, you might enjoy <Link to="/misc/artists">these artists</Link>.</p>
 			</div>
 		</section>
@@ -148,20 +124,16 @@ const About = () => (
 const Contact = () => (
 	<>
 		<PageMeta title="Contact" />
-		<section className="hero">
-			<div className="picHero forcePicHeroLeft" style={{ backgroundImage: "url(/images/field.webp)" }} />
-			<div className="textHero container">
-				<h2>Get in touch.</h2>
-				<h3>Or just go <Link to="/projects">look at my works.</Link></h3>
+		<section className="pageHead">
+			<div className="container">
+				<h2>Contact.</h2>
+				<p>Or just go <Link to="/projects">look at my works.</Link></p>
 			</div>
 		</section>
 
-		<section id="contact" className="section light">
+		<section className="section light">
 			<div className="container narrow">
-				<h3>Contacting me.</h3>
-				<p>Questions about my work, collaborations or hackathons: send a message and I'll respond.</p>
-				<p>Email me: <a href="mailto:business@travisevans.org">business@travisevans.org</a></p>
-				<p>GitHub: <a href="https://github.com/TravisEvans">github.com/TravisEvans</a></p>
+				<ContactCard />
 			</div>
 		</section>
 	</>
@@ -169,8 +141,9 @@ const Contact = () => (
 
 const Footer = () => (
 	<footer>
-		<div className="container narrow">
+		<div className="container footerRow">
 			<p>&copy; {new Date().getFullYear()} Travis Evans</p>
+			<p><a href="mailto:business@travisevans.org">Email</a> · <a href="https://github.com/TravisEvans">GitHub</a></p>
 		</div>
 	</footer>
 );

@@ -5,6 +5,7 @@ import { IoIosMenu, IoIosClose } from "react-icons/io";
 const links = [
     { to: "/", label: "Home" },
     { to: "/projects", label: "Projects" },
+    { to: "/misc/pics", label: "Photos" },
     { to: "/about", label: "About" },
     { to: "/contact", label: "Contact" },
 ];
@@ -27,7 +28,7 @@ const Header = () => {
     ));
 
     return (
-        <header>
+        <header className={pathname === "/" ? "overHero" : undefined}>
             <div className="container headerBar">
                 <div className="brand">
                     <h1><Link to="/">Travis Evans</Link></h1>
